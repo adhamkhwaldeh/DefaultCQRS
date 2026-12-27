@@ -5,7 +5,7 @@ using System.Reflection;
 
 using Asp.Versioning;
 using Asp.Versioning.ApiExplorer;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using AlJawad.DefaultCQRS.Extensions;
 using DefaultCQRS.Entities;
 using DefaultCQRS.DTOs;
@@ -106,24 +106,25 @@ builder.Services.AddSwaggerGen(c =>
         Scheme = "Bearer"
     });
 
-    c.AddSecurityRequirement(new OpenApiSecurityRequirement()
-    {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                },
-                Scheme = "oauth2",
-                Name = "Bearer",
-                In = ParameterLocation.Header,
+    //c.AddSecurityRequirement(new OpenApiSecurityRequirement()
+    //{
+    //    {
+    //        new OpenApiSecurityScheme
+    //        {
+    //            Reference = new OpenApiReference
+    //            {
+    //                Type = ReferenceType.SecurityScheme,
+    //                Id = "Bearer"
+    //            },
+    //            Scheme = "oauth2",
+    //            Name = "Bearer",
+    //            In = ParameterLocation.Header,
 
-            },
-            new List<string>()
-        }
-    });
+    //        },
+    //        new List<string>()
+    //    }
+    //});
+
 });
 //builder.Services.AddVersionedApiExplorer(options =>
 //{

@@ -1,0 +1,157 @@
+name: Release to NuGet
+
+on:
+  push:
+    branches: [main, master]
+
+permissions: {}
+
+concurrency:
+  group: release-nuget
+  queue: max
+
+jobs:
+  release:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+
+    steps:
+      - name: Checkout the pushed commit and release tags
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Determine next version
+        id: version
+        shell: bash
+        run: |
+          stable_tag='^v?(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$'
+
+          tag=$(git tag --points-at "$GITHUB_SHA" |
+            grep -E "$stable_tag" |
+            sort -V |
+            tail -1 || true)
+
+          if [[ -z "$tag" ]]; then
+            latest=$(
+              {
+                git tag | grep -E "$stable_tag" | sed 's/^v//' || true
+
+                dotnet msbuild \
+                  AlJawad.DefaultCQRS/AlJawad.DefaultCQRS.csproj \
+                  -getProperty:Version -nologo
+              } | grep -E "$stable_tag" | sort -V | tail -1
+            )
+
+            IFS=. read -r major minor patch <<< "${latest:-0.0.0}"
+
+            tag="$major.$minor.$((patch + 1))"
+          fi
+
+          version="${tag#v}"
+
+          echo "Release tag: $tag"
+          echo "Package version: $version"
+
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Restore dependencies
+        run: dotnet restore DefaultCQRS.sln
+
+      - name: Build
+        run: |
+          dotnet build DefaultCQRS.sln \
+            --configuration Release \
+            --no-restore \
+            -p:Version=${{ steps.version.outputs.version }} \
+            -p:GeneratePackageOnBuild=false
+
+
+      - name: Generate NuGet package
+        run: |
+          dotnet pack \
+            AlJawad.DefaultCQRS/AlJawad.DefaultCQRS.csproj \
+            --configuration Release \
+            --no-build \
+            --output ./artifacts \
+            -p:Version=${{ steps.version.outputs.version }} \
+            -p:PackageVersion=${{ steps.version.outputs.version }} \
+            -p:GeneratePackageOnBuild=false
+
+      - name: Upload NuGet package
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-package
+          path: ./artifacts/*.nupkg
+          if-no-files-found: error
+
+      - name: Tag the commit and publish a GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if ! git rev-parse --verify --quiet "refs/tags/$TAG"; then
+            git tag "$TAG" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          fi
+
+          if ! gh release view "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --json url --jq .url; then
+
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --title "$TAG" \
+              --generate-notes \
+              ./artifacts/*.nupkg
+          fi
+
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    environment: production
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Download NuGet package
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-package
+          path: ./artifacts
+
+      - name: Authenticate with NuGet
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: AdhamAlkhawalda
+
+      - name: Publish to NuGet
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push "./artifacts/*.nupkg" \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
