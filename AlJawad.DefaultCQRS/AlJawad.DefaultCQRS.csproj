@@ -19,7 +19,7 @@
 
 		<PackageReference Include="DataTables.AspNetCore.Mvc" Version="1.4.2" />
 		
-		<PackageReference Include="MassTransit" Version="8.3.2" />
+		<PackageReference Include="MassTransit" Version="8.3.6" />
 		<PackageReference Include="MediatR" Version="12.4.1" />
 		<PackageReference Include="FluentValidation" Version="11.11.0" />
 
@@ -27,7 +27,7 @@
 		<PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.5" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 
-		<PackageReference Include="AutoMapper" Version="13.0.1" />
+		<PackageReference Include="AutoMapper" Version="14.0.0" />
 
 		<!--<PackageReference Include="DataTables.AspNet.AspNetCore" Version="2.0.6" />-->
 		<PackageReference Include="AlJawad.SqlDynamicLinker" Version="1.0.10" />
@@ -48,7 +48,7 @@
 		<!-- or netstandard2.1, etc. -->
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<PackageId>AlJawad.DefaultCQRS</PackageId>
-		<Version>1.0.7</Version>
+		<Version>1.0.8</Version>
 		<Authors>Adham al khawada</Authors>
 		<Company>Adham al khawalda</Company>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
