@@ -27,7 +27,7 @@
 		<PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.5" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 
-		<PackageReference Include="AutoMapper" Version="14.0.0" />
+		<PackageReference Include="AutoMapper" Version="17.0.0" />
 
 		<!--<PackageReference Include="DataTables.AspNet.AspNetCore" Version="2.0.6" />-->
 		<PackageReference Include="AlJawad.SqlDynamicLinker" Version="1.0.10" />

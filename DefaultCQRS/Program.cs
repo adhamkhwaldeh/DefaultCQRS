@@ -27,7 +27,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddAutoMapper(Assembly.GetExecutingAssembly());
+builder.Services.AddAutoMapper(cfg => { }, Assembly.GetExecutingAssembly());
 var assembly = typeof(Program).Assembly;
 builder.Services.AddMediatR(new MediatRServiceConfiguration().RegisterServicesFromAssembly(assembly));
 
@@ -37,7 +37,7 @@ builder.Services.AddScoped<IUnitOfWork,UnitOfWork<AppDbContext>>();
 
 //#region required for Default CQRS
 // Register controllers
-builder.Services.AddAutoMapper(Assembly.GetExecutingAssembly());
+builder.Services.AddAutoMapper(cfg => { }, Assembly.GetExecutingAssembly());
 
 
 //builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(GeneralHandlerInitializer).Assembly));
