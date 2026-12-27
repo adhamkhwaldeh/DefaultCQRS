@@ -26,7 +26,7 @@
   </ItemGroup>
 	
 	<ItemGroup>
-		<PackageReference Include="AlJawad.SqlDynamicLinker" Version="1.0.10" />
+		<PackageReference Include="AlJawad.SqlDynamicLinker" Version="1.0.11" />
 		<ProjectReference Include="..\AlJawad.DefaultCQRS\AlJawad.DefaultCQRS.csproj" />
 	</ItemGroup>
 	
